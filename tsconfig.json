@@ -1,0 +1,150 @@
+'use client';
+
+import { useParams } from 'next/navigation';
+import { useState } from 'react';
+import { Upload, MessageSquarePlus, Lightbulb, Shapes, LineChart, Download, FileText } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { mockProjects, mockPapers, mockHypotheses, mockDiagrams, mockModels } from '@/lib/mock-data';
+
+export default function WorkspacePage() {
+  const params = useParams<{ id: string }>();
+  const project = mockProjects.find((p) => p.id === params.id) ?? mockProjects[0];
+  const [rightTab, setRightTab] = useState<'details' | 'activity'>('details');
+
+  const files = mockPapers.filter((p) => p.projectId === project.id);
+  const hyps = mockHypotheses.filter((h) => h.projectId === project.id);
+  const diagrams = mockDiagrams.filter((d) => d.projectId === project.id);
+  const models = mockModels.filter((m) => m.projectId === project.id);
+
+  return (
+    <div className="flex h-full flex-col animate-fade-in">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold text-primary">{project.title}</h1>
+          <p className="text-sm text-muted">{project.field}</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm">
+            <Upload size={14} /> Upload PDF
+          </Button>
+          <Button variant="outline" size="sm">
+            <MessageSquarePlus size={14} /> New Chat
+          </Button>
+          <Button variant="outline" size="sm">
+            <Lightbulb size={14} /> Generate Hypothesis
+          </Button>
+          <Button variant="outline" size="sm">
+            <Shapes size={14} /> Generate Diagram
+          </Button>
+          <Button variant="outline" size="sm">
+            <LineChart size={14} /> Generate Model
+          </Button>
+          <Button size="sm">
+            <Download size={14} /> Export
+          </Button>
+        </div>
+      </div>
+
+      <div className="grid flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-[220px_1fr_260px]">
+        {/* Left: files */}
+        <div className="overflow-y-auto rounded-2xl border border-border/70 bg-card p-4">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Arquivos</p>
+          <div className="space-y-1">
+            {files.length === 0 && <p className="text-sm text-muted">Nenhum arquivo ainda.</p>}
+            {files.map((f) => (
+              <div
+                key={f.id}
+                className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-primary hover:bg-slate-100"
+              >
+                <FileText size={14} className="shrink-0 text-muted" />
+                <span className="truncate">{f.title}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Center: main area */}
+        <div className="overflow-y-auto rounded-2xl border border-border/70 bg-card p-6">
+          <p className="mb-4 text-sm leading-relaxed text-muted">{project.description}</p>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="rounded-xl border border-border/60 p-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Hipóteses</p>
+              {hyps.length === 0 ? (
+                <p className="text-sm text-muted">Nenhuma hipótese ainda.</p>
+              ) : (
+                hyps.map((h) => (
+                  <p key={h.id} className="mb-1 text-sm text-primary">
+                    • {h.title}
+                  </p>
+                ))
+              )}
+            </div>
+            <div className="rounded-xl border border-border/60 p-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Modelos</p>
+              {models.length === 0 ? (
+                <p className="text-sm text-muted">Nenhum modelo ainda.</p>
+              ) : (
+                models.map((m) => (
+                  <p key={m.id} className="mb-1 text-sm text-primary">
+                    • {m.title}
+                  </p>
+                ))
+              )}
+            </div>
+            <div className="rounded-xl border border-border/60 p-4 sm:col-span-2">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">Diagramas</p>
+              {diagrams.length === 0 ? (
+                <p className="text-sm text-muted">Nenhum diagrama ainda.</p>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {diagrams.map((d) => (
+                    <div key={d.id} className="rounded-lg border border-border/60 p-3">
+                      <div className="mb-2 aspect-video rounded-md bg-slate-100" />
+                      <p className="truncate text-xs font-medium text-primary">{d.title}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Right: contextual panel */}
+        <div className="overflow-y-auto rounded-2xl border border-border/70 bg-card p-4">
+          <div className="mb-3 flex gap-1 rounded-xl bg-slate-100 p-1">
+            {(['details', 'activity'] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setRightTab(tab)}
+                className={`flex-1 rounded-lg py-1.5 text-xs font-medium transition-colors ${
+                  rightTab === tab ? 'bg-white text-primary shadow-soft' : 'text-muted'
+                }`}
+              >
+                {tab === 'details' ? 'Detalhes' : 'Atividade'}
+              </button>
+            ))}
+          </div>
+          {rightTab === 'details' ? (
+            <div className="space-y-3 text-sm">
+              <div>
+                <p className="text-xs text-muted">Status</p>
+                <p className="font-medium text-primary">{project.status}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted">Área</p>
+                <p className="font-medium text-primary">{project.field}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted">Tags</p>
+                <p className="font-medium text-primary">{project.tags?.join(', ') || '—'}</p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-muted">Nenhuma atividade recente.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
